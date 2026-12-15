@@ -8,6 +8,7 @@ export interface HeroFlat {
   /** simple values: attributes, derived values */
   scalars: Map<string, number>;
   talents: Map<string, number>;
+  combat: Map<string, number>;
   spells: Map<string, number>;
   weapons: Map<string, string>;
 }
@@ -27,13 +28,14 @@ export function flatten(h: Hero): HeroFlat {
   const talents = new Map<string, number>();
   for (const t of TALENTS) talents.set(t.name, h.talents[t.name] ?? 0);
   for (const u of h.unknownTalents) talents.set(`Talent #${u.key}`, u.value);
+  const combat = new Map(Object.entries(h.combatTechniques));
   const spells = new Map(h.spells.map((s) => [s.label, s.value] as [string, number]));
   const weapons = new Map<string, string>();
   for (const w of h.weapons) {
     const v = weaponValues(h, w);
     weapons.set(`${w.category === "ranged" ? "Fernkampf" : "Nahkampf"}: ${w.label}`, `AT/FK ${v.kind === "ranged" ? v.fk : v.at ?? "–"}, PA ${v.pa ?? "–"}, TP ${v.tp ?? "–"}`);
   }
-  return { scalars, talents, spells, weapons };
+  return { scalars, talents, combat, spells, weapons };
 }
 
 /** `prev` = null for a first import. */
@@ -50,6 +52,10 @@ export function diffHeroes(prev: Hero | null, next: Hero): string[] {
   for (const [k, v] of n.talents) {
     const old = p.talents.get(k) ?? 0;
     if (old !== v) out.push(`${k} ${old} → ${v}`);
+  }
+  for (const k of new Set([...p.combat.keys(), ...n.combat.keys()])) {
+    const [old, v] = [p.combat.get(k), n.combat.get(k)];
+    if (old !== v) out.push(`${k} ${old ?? "–"} → ${v ?? "–"}`);
   }
   for (const [k, v] of n.spells) {
     if (!p.spells.has(k)) out.push(`neu: ${k} (ZfW ${v})`);

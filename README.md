@@ -16,7 +16,7 @@ Ein [Obsidian](https://obsidian.md)-Plugin für Spielleiter:innen von **Das Schw
 | **Kampf-Cockpit** | Initiative, LeP/AsP/KaP, Zustände und Effekte, Angriff/Parade/Ausweichen, optionale Trefferzonen (Fokusregel). Kompakt-Ansicht für die Seitenleiste, Detail-Ansicht im Vollbild. |
 | **Begegnungen** | `dsa-kampf`-Codeblöcke in Notizen, Begegnungs-Builder mit Schwierigkeitsabschätzung, Kampf aus Notiz laden. |
 | **Bestiarium** | Liest Kreaturen aus einem Ordner deines Vaults sowie NSCs mit ```` ```statblock ````-Block. |
-| **Heldenimport** | Importiert Helden als `.dsahero.json` (Heldenschmiede-Export) und legt bereinigte Datenkopien sowie Spielwerte-Blöcke an. |
+| **Heldenimport** | Importiert Helden als `.dsahero.json` (Heldenschmiede-Export) oder `.held.json` (lesbarer Export, Format `unbound-held-lesbar`) und legt bereinigte Datenkopien sowie Spielwerte-Blöcke an. |
 | **Proben** | Einzel-, Gruppen-, Sammel- und Gruppensammelproben mit Talentsuche, Modifikatoren und Patzer-Handling. |
 | **Magie** | Zauber und Liturgien wirken (Probe, Kosten, Ergebnis) auf Basis von Regelnotizen in deinem Vault. |
 | **Aventurischer Kalender** | Datum, Mondphase, Jahreszeit, Feiertage, Wetter, Rast und Datumswechsel. |
@@ -53,7 +53,7 @@ Voraussetzung: Obsidian 1.7.2 oder neuer (Desktop und Mobil).
 
 Das Plugin arbeitet vollständig lokal. Es baut keine Netzwerkverbindungen auf, sammelt keine Telemetrie und braucht kein Konto.
 
-- **Vault-Dateien:** Um Kampagnen, Sessions, Szenen, NSCs und Kreaturen zu finden, durchsucht das Plugin die Markdown-Dateien deines Vaults nach dem Frontmatter-Feld `typ` (über den Metadaten-Cache von Obsidian) sowie die eingestellten Ordner nach Kreaturen-, Zauber- und Liturgie-Notizen und `.dsahero.json`-Dateien. Geschrieben wird nur, wenn du eine seiner Funktionen nutzt (z. B. Heldenimport, Mitschrift einer laufenden Session, Kalenderdatum der Kampagne, Kampf-Codeblöcke), sowie in seine eigene `data.json`.
+- **Vault-Dateien:** Um Kampagnen, Sessions, Szenen, NSCs und Kreaturen zu finden, durchsucht das Plugin die Markdown-Dateien deines Vaults nach dem Frontmatter-Feld `typ` (über den Metadaten-Cache von Obsidian) sowie die eingestellten Ordner nach Kreaturen-, Zauber- und Liturgie-Notizen und `.dsahero.json`-/`.held.json`-Dateien. Geschrieben wird nur, wenn du eine seiner Funktionen nutzt (z. B. Heldenimport, Mitschrift einer laufenden Session, Kalenderdatum der Kampagne, Kampf-Codeblöcke), sowie in seine eigene `data.json`.
 - **Zwischenablage:** Nur schreibend und nur auf Knopfdruck (z. B. „Kopieren“ in der Sitzungsregie). Das Plugin liest die Zwischenablage nie aus.
 
 ## Entwicklung

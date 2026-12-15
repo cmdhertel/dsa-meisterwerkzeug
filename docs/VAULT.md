@@ -95,7 +95,7 @@ Bei Liturgien heißt es `KaP-Kosten` und `Liturgiedauer`. Fehlt eine Regelnotiz,
 
 ## Helden
 
-Helden kommen per *Held aus JSON importieren* aus einem Heldenschmiede-Export (`*.dsahero.json` irgendwo im Vault). Der Import legt eine Notiz im Helden-Ordner an oder aktualisiert eine bestehende `typ: sc`-Notiz. Die Spielwerte schreibt er in einen markierten Block der Notiz. Aktuelle AsP/KaP stehen in `AsP_aktuell` / `KaP_aktuell`.
+Helden kommen per *Held aus JSON importieren* aus einem Heldenschmiede-Export (`*.dsahero.json`) oder einem lesbaren Export (`*.held.json`, Format `unbound-held-lesbar`) irgendwo im Vault. Die `.held.json` nennt alle Werte beim Namen und braucht keine Schlüssel-Zuordnung; Liturgien, KaP und Ausrüstung übernimmt der Import daraus nicht und weist in der Vorschau darauf hin. Der Import legt eine Notiz im Helden-Ordner an oder aktualisiert eine bestehende `typ: sc`-Notiz. Die Spielwerte schreibt er in einen markierten Block der Notiz. Aktuelle AsP/KaP stehen in `AsP_aktuell` / `KaP_aktuell`.
 
 Ohne eingestellte Vorlage erzeugt der Import eine schlichte Notiz (`typ: sc`, `kampagne`, `spieler`). Eine eigene Vorlage kann die Platzhalter `<% k.titel %>` und `<% k.kampagne %>` verwenden. Ein führender Templater-Block `<%* … %>` wird entfernt.
 

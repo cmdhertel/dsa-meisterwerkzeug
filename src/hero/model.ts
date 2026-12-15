@@ -4,7 +4,7 @@ import { tryParseDice } from "../engine/dice";
 import { ATTR_KEYS, Attributes, AttrKey } from "../engine/types";
 import type { Combatant, Weapon } from "../model";
 import { talentByKey, talentByName } from "./keys";
-import { ArmorEntry, HeroMapping, WeaponEntry, emptyMapping, lookupName } from "./mapping";
+import { ArmorEntry, HeroMapping, MappingCategory, WeaponEntry, emptyMapping, lookupName } from "./mapping";
 
 export const HERO_SCHEMA = "dsa-heldenschmiede-character";
 
@@ -74,6 +74,12 @@ const pool = (v: unknown): Pool => {
   return { value: num(o.value, max), max };
 };
 
+/** Entries converted from `.held.json` carry their name; Heldenschmiede entries only a key for the mapping. */
+const entryLabel = (mapping: HeroMapping, cat: MappingCategory, e: Record<string, unknown>) => {
+  const name = str(e.name).trim();
+  return name ? { label: name, resolved: true } : lookupName(mapping, cat, num(e.key, -1));
+};
+
 export interface HeroJson {
   schema?: string;
   character?: Record<string, unknown>;
@@ -113,13 +119,13 @@ export function parseHero(json: HeroJson, mapping: HeroMapping = emptyMapping())
 
   const combatTechniques: Record<string, number> = {};
   for (const s of arr(c.charCombatSkills)) {
-    const { label, resolved } = lookupName(mapping, "kampftechniken", num(s.key, -1));
+    const { label, resolved } = entryLabel(mapping, "kampftechniken", s);
     if (resolved) combatTechniques[label] = num(s.value, COMBAT_TECHNIQUE_BASE);
   }
 
   const spells: HeroSpell[] = arr(c.charMysticalSkills).map((s) => {
     const key = num(s.key, -1);
-    return { key, value: num(s.value), ...lookupName(mapping, "zauber", key) };
+    return { key, value: num(s.value), ...entryLabel(mapping, "zauber", s) };
   });
 
   const weapons: HeroWeaponRef[] = [];

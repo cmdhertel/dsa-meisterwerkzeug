@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Heldenimport liest auch `.held.json` (Format `unbound-held-lesbar`). Was nicht übernommen werden kann, steht als Warnung in der Vorschau.
+- Der Spielwerte-Block und die Import-Vorschau zeigen Kampftechniken, sofern ihre Namen bekannt sind.
+
 ## 1.0.4 (2026-11-28)
 
 - Release 1.0.3 hatte keine Dateien (`main.js`, `manifest.json`, `styles.css`) angehängt. Der Release-Workflow hängt sie jetzt auch an Releases an, die vorher in der GitHub-Oberfläche angelegt wurden.

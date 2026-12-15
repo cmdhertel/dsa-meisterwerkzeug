@@ -5,10 +5,14 @@ import { applyBlock, renderSpielwerte } from "./block";
 import { cleanHeroJson } from "./clean";
 import { diffFrontmatter, diffHeroes, frontmatterValues } from "./diff";
 import { addStubs, collectKeys, parseMapping, serializeMapping } from "./mapping";
+import { convertHeld, isHeldJson } from "./held";
 import { Hero, HeroJson, parseHero, validateHeroJson } from "./model";
 import { ExistingHeroNote, assignmentWarnings, chooseDataFileName, findCandidates } from "./assign";
 import { NEW_HERO, pick, previewModal, promptText, targetModal } from "./modals";
 import { valueText } from "../valueText";
+
+const DATA_EXT = ".dsahero.json";
+const isImportFile = (path: string): boolean => (path.endsWith(DATA_EXT) || path.endsWith(".held.json")) && !path.split("/").pop()?.startsWith(".");
 
 /** Walk the vault via the adapter (fallback if the file index does not know .json files). */
 async function walkJson(plugin: DsaMeisterwerkzeugPlugin, root = ""): Promise<string[]> {
@@ -23,7 +27,7 @@ async function walkJson(plugin: DsaMeisterwerkzeugPlugin, root = ""): Promise<st
     } catch {
       continue;
     }
-    for (const f of l.files) if (f.endsWith(".dsahero.json")) out.push(f);
+    for (const f of l.files) if (isImportFile(f)) out.push(f);
     for (const d of l.folders) if (!d.split("/").pop()?.startsWith(".")) stack.push(d);
   }
   return out;
@@ -31,9 +35,10 @@ async function walkJson(plugin: DsaMeisterwerkzeugPlugin, root = ""): Promise<st
 
 async function listCandidates(plugin: DsaMeisterwerkzeugPlugin): Promise<string[]> {
   const dataFolder = plugin.settings.heroDataFolder.replace(/\/+$/, "") + "/";
-  const viaVault = plugin.app.vault.getFiles().filter((f) => f.name.endsWith(".dsahero.json")).map((f) => f.path);
+  const viaVault = plugin.app.vault.getFiles().map((f) => f.path).filter(isImportFile);
   const all = viaVault.length ? viaVault : await walkJson(plugin);
-  return all.filter((p) => !p.startsWith(dataFolder));
+  // .dsahero.json files in the data folder are the plugin's own copies; a .held.json there is always an export
+  return all.filter((p) => !(p.startsWith(dataFolder) && p.endsWith(DATA_EXT)));
 }
 
 /** Template SC.md without the Templater block; placeholders replaced. */
@@ -70,10 +75,10 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
 
   const candidates = await listCandidates(plugin);
   if (!candidates.length) {
-    new Notice("Keine .dsahero.json-Datei im Vault gefunden.");
+    new Notice("Keine .dsahero.json- oder .held.json-Datei im Vault gefunden.");
     return;
   }
-  const src = await pick(app, candidates, (p) => p, "Heldenschmiede-JSON wählen ...");
+  const src = await pick(app, candidates, (p) => p, "Helden-JSON wählen ...");
   if (!src) return;
 
   let json: HeroJson;
@@ -82,6 +87,16 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
   } catch (e) {
     new Notice(`Datei ist kein gültiges JSON: ${String(e)}`);
     return;
+  }
+  let convertWarnings: string[] = [];
+  if (isHeldJson(json)) {
+    const converted = convertHeld(json);
+    if (!converted.ok) {
+      new Notice(`Import abgebrochen: ${converted.error}`);
+      return;
+    }
+    json = converted.json;
+    convertWarnings = converted.warnings;
   }
   const problem = validateHeroJson(json);
   if (problem) {
@@ -156,7 +171,7 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
       isNew,
       lines,
       stubs: stubbed.added,
-      warnings: mappingBroken ? ["Zuordnungsdatei ist ungültiges JSON: sie wird nicht verändert."] : [],
+      warnings: [...convertWarnings, ...(mappingBroken ? ["Zuordnungsdatei ist ungültiges JSON: sie wird nicht verändert."] : [])],
     });
     if (!ok) return;
     file = await app.vault.create(path, newContent);
@@ -192,6 +207,7 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
   const fmLines = diffFrontmatter(fmCache ?? null, frontmatterValues(hero));
   const lines = [...fmLines, ...diffHeroes(prevHero, hero)];
   const warnings = [
+    ...convertWarnings,
     ...(target ? assignmentWarnings(hero, target, notes) : []),
     ...(mappingBroken ? ["Zuordnungsdatei ist ungültiges JSON: sie wird nicht verändert."] : []),
   ];

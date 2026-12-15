@@ -37,6 +37,13 @@ export function renderSpielwerte(hero: Hero): string {
   }
   if (!any) L.push("_Keine Talente über FW 0._", "");
 
+  const techniques = Object.entries(hero.combatTechniques).sort(([a], [b]) => a.localeCompare(b, "de"));
+  if (techniques.length) {
+    L.push("### Kampftechniken", "", "| Kampftechnik | KtW |", "|---|---|");
+    for (const [name, value] of techniques) L.push(`| ${cell(name)} | ${value} |`);
+    L.push("");
+  }
+
   if (hero.spells.length) {
     L.push("### Zauber", "", "| Zauber | ZfW |", "|---|---|");
     for (const s of hero.spells) L.push(`| ${cell(s.label)} | ${s.value} |`);
