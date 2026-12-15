@@ -89,6 +89,7 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
     return;
   }
   let convertWarnings: string[] = [];
+  const derivedUid = isHeldJson(json);
   if (isHeldJson(json)) {
     const converted = convertHeld(json);
     if (!converted.ok) {
@@ -139,6 +140,11 @@ export async function importHero(plugin: DsaMeisterwerkzeugPlugin): Promise<void
     if (!file || !target) {
       new Notice("Notiz nicht gefunden.");
       return;
+    }
+    // a .held.json has no id of its own: keep the note's link, else the old data copy would stay behind as a second hero
+    if (derivedUid && target.uid) {
+      hero.uid = target.uid;
+      character.uid = target.uid;
     }
   }
 

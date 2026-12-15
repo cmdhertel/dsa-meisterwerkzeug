@@ -91,4 +91,16 @@ describe("importHero with a .held.json", () => {
     expect(ui.preview!.lines).toEqual([]);
     expect([...files.keys()].filter((f) => f.endsWith(".dsahero.json"))).toHaveLength(3);
   });
+  it("keeps the id of a note that is already linked to a Heldenschmiede hero", async () => {
+    const { files, fm, heroes, plugin } = setup();
+    fm.heldenschmiede_uid = "uid-old";
+    const old = { schema: "dsa-heldenschmiede-character", character: { uid: "uid-old", characterName: "Alrike" } };
+    files.set(`${DATA}/Alrike.dsahero.json`, JSON.stringify(old));
+    await importHero(plugin);
+    expect(ui.preview!.warnings).toEqual([]);
+    expect(fm.heldenschmiede_uid).toBe("uid-old");
+    const all = heroes.all().filter((h) => h.name === "Alrike");
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ uid: "uid-old", notePath: "Helden/Alrike.md", lep: { max: 27 } });
+  });
 });
